@@ -893,7 +893,8 @@ body.esbienv .card { background: none; border: 0; box-shadow: none; padding: 4px
   }
   function load() {
     try {
-      var raw = localStorage.getItem(KEY);
+      /* Si no hay datos de la aplicación completa, toma el perfil de la versión gratuita (mismo dispositivo), para no volver a escribirlo. */
+      var raw = localStorage.getItem(KEY) || (KEY === "mpi-v1" ? localStorage.getItem("mpi-gratis-v1") : null);
       if (raw) {
         var o = JSON.parse(raw), f = fresh();
         if (o && typeof o === "object") {
