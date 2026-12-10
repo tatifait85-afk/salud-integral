@@ -2,6 +2,7 @@
 //   "Mi Plato Inteligente"    US$ 39.99  rutas: /api/plato/acceso  /api/plato/estado  /api/plato/receta  /privado/plato/*  /plato-prueba/*  cookie si_plato  KV l:
 //     Aplicación de uso diario: cookie larga renovada con el uso, 3 meses para activar dispositivos nuevos y registro del pago sin vencimiento.
 //   "Mi Jardín Digestivo"     US$ 25.00  rutas: /api/jardin/acceso  /api/jardin/estado  /privado/jardin/*  cookie si_jardin  KV j:   (añadido en v20; mismo patrón que equilibrio)
+//   "Duplas de relajación"   US$ 1.99 / 3.99  rutas: /api/duplas/acceso  /api/duplas/estado  /api/duplas/elegir  /privado/duplas/*  cookie si_duplas  KV d:  archivos en R2 (DUPLAS)
 //   "Tu mapa de hábitos"      US$ 9.99   rutas: /api/acceso  /api/estado  /privado/*              cookie si_mapa        KV p:
 //   "Mi mapa de equilibrio"   US$ 12.99  rutas: /api/equilibrio/acceso  /api/equilibrio/estado  /privado/equilibrio/*   cookie si_equilibrio  KV e:
 //  POST /api/ipn  Aviso IPN de PayPal (único para ambos): se verifica con PayPal y el MONTO decide a qué producto pertenece el pago.
@@ -68,9 +69,33 @@ const productos = (env) => [
     canjeDias: Number(env.JARDIN_REDEEM_DAYS || 90),
     ttl: null,
   },
+  {
+    // Duplas de relajación (diciembre 2026): US$1.99 una dupla (Ansiedad o Relajación) o US$3.99 las tres; «Dormir» va de regalo con cualquier compra.
+    // Dos productos cuestan lo mismo, así que en US$1.99 el nombre del artículo del aviso de PayPal decide cuál se compró.
+    id: "duplas", precio: parseFloat(env.PRICE_DUPLA || "1.99"), precios: [parseFloat(env.PRICE_DUPLA || "1.99"), parseFloat(env.PRICE_DUPLAS || "3.99")],
+    prefijo: "d:", cookie: "si_duplas", api: "/api/duplas", privados: ["/privado/duplas/"],
+  },
   { id: "equilibrio", precio: parseFloat(env.PRICE_EQUILIBRIO || "12.99"), prefijo: "e:", cookie: "si_equilibrio", api: "/api/equilibrio", privados: ["/privado/equilibrio/"] },
   { id: "habitos", precio: parseFloat(env.PRICE_HABITOS || env.PRICE || "9.99"), prefijo: "p:", cookie: "si_mapa", api: "/api", privados: ["/privado/"] },
 ];
+const cuestaLoMismo = (prod, monto) => (prod.precios || [prod.precio]).some((x) => Math.abs(monto - x) < 0.005);
+const productoPorMonto = (env, monto) => productos(env).find((x) => cuestaLoMismo(x, monto));
+
+/* ---------- duplas: qué archivos corresponden a cada compra ---------- */
+const DUPLAS_ARCHIVOS = {
+  ansiedad: ["ansiedad-anxiety-20min.mp4", "ansiedad-anxiety-60min.mp3"],
+  relajacion: ["relajacion-relax-20min.mp4", "relajacion-relax-60min.mp3"],
+  dormir: ["dormir-sleep-20min.mp4", "dormir-sleep-60min.mp3"],
+};
+function duplasDeLaCompra(p, monto, env) {
+  if (Math.abs(monto - parseFloat(env.PRICE_DUPLAS || "3.99")) < 0.005) return ["ansiedad", "relajacion", "dormir"];
+  const nombre = [p.get("item_name"), p.get("item_name1"), p.get("item_name_1"), p.get("transaction_subject"), p.get("item_number"), p.get("item_number1")]
+    .filter(Boolean).join(" ").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (/ansiedad|anxiety/.test(nombre)) return ["ansiedad", "dormir"];
+  if (/relajacion|relax/.test(nombre)) return ["relajacion", "dormir"];
+  return ["elegir", "dormir"]; // nombre desconocido: la persona elige una dupla en la página de descarga (una sola vez)
+}
+
 const TTL_400 = 60 * 60 * 24 * 400;
 const ttlDe = (prod) => (prod.ttl === null ? {} : { expirationTtl: TTL_400 });
 
@@ -150,7 +175,7 @@ async function procesarIPN(cuerpo, env, esLocal) {
     }
     if (!tocado && estado !== "Canceled_Reversal") { // el reembolso llegó antes que el aviso del pago: se deja marcado como revocado
       const monto = Math.abs(parseFloat(p.get("mc_gross") ?? p.get("mc_gross_1") ?? "NaN"));
-      const prod = productos(env).find((x) => Math.abs(monto - x.precio) < 0.005);
+      const prod = productoPorMonto(env, monto);
       if (prod) await env.PAGOS.put(prod.prefijo + k, JSON.stringify({ estado: "revocado", t: Date.now(), n: 0 }), ttlDe(prod));
     }
     return;
@@ -162,7 +187,7 @@ async function procesarIPN(cuerpo, env, esLocal) {
   const moneda = p.get("mc_currency");
   const monto = parseFloat(p.get("mc_gross") ?? p.get("mc_gross_1") ?? "NaN");
   if (moneda !== (env.CURRENCY || "USD")) return;
-  const prod = productos(env).find((x) => Math.abs(monto - x.precio) < 0.005); // el monto decide el producto
+  const prod = productoPorMonto(env, monto); // el monto decide el producto
   if (!prod) return; // cualquier otro monto (otros enlaces de pago de la cuenta) se ignora
 
   const clave = prod.prefijo + (await claveDePago(txid));
@@ -171,7 +196,9 @@ async function procesarIPN(cuerpo, env, esLocal) {
     if (previo.estado === "revocado") return;
     return;
   }
-  await env.PAGOS.put(clave, JSON.stringify({ estado: "ok", t: Date.now(), n: 0 }), ttlDe(prod));
+  const reg = { estado: "ok", t: Date.now(), n: 0 };
+  if (prod.id === "duplas") reg.d = duplasDeLaCompra(p, monto, env);
+  await env.PAGOS.put(clave, JSON.stringify(reg), ttlDe(prod));
 }
 
 /* ---------- /api/acceso ---------- */
@@ -331,6 +358,52 @@ async function contacto(request, env) {
   return json({ ok: true });
 }
 
+/* ---------- duplas: estado, elección y descargas desde R2 ---------- */
+async function duplas(request, env, url) {
+  const prod = productos(env).find((x) => x.id === "duplas");
+  if (url.pathname === "/api/duplas/acceso") return null; // lo atiende el flujo común
+  const t = await leerToken(request, env, prod);
+  const reg = t ? await env.PAGOS.get(prod.prefijo + t.k, "json") : null;
+  const lista = reg && reg.estado === "ok" ? (reg.d || []) : [];
+  if (url.pathname === "/api/duplas/estado") {
+    return json({ activo: !!t, duplas: lista });
+  }
+  if (url.pathname === "/api/duplas/elegir") { // solo cuando PayPal no dijo qué dupla de US$1.99 se compró
+    if (request.method !== "POST" || !t || !lista.includes("elegir")) return json({ ok: false }, 403);
+    let d = ""; try { d = String((await request.json()).d || ""); } catch {}
+    if (!["ansiedad", "relajacion"].includes(d)) return json({ ok: false }, 400);
+    reg.d = lista.map((x) => (x === "elegir" ? d : x));
+    await env.PAGOS.put(prod.prefijo + t.k, JSON.stringify(reg), ttlDe(prod));
+    return json({ ok: true, duplas: reg.d });
+  }
+  if (url.pathname.startsWith("/privado/duplas/")) {
+    if (!t) return new Response("No autorizado", { status: 401, headers: { "cache-control": "no-store" } });
+    const archivo = decodeURIComponent(url.pathname.slice("/privado/duplas/".length));
+    const dupla = Object.keys(DUPLAS_ARCHIVOS).find((k) => DUPLAS_ARCHIVOS[k].includes(archivo));
+    if (!dupla || !lista.includes(dupla)) return new Response("No autorizado", { status: 403, headers: { "cache-control": "no-store" } });
+    if (!env.DUPLAS) return new Response("Archivo no disponible", { status: 503 });
+    const rango = request.headers.get("range");
+    const obj = await env.DUPLAS.get(archivo, rango ? { range: request.headers } : {});
+    if (!obj) return new Response("No encontrado", { status: 404 });
+    const h = new Headers();
+    obj.writeHttpMetadata(h);
+    h.set("content-type", archivo.endsWith(".mp3") ? "audio/mpeg" : "video/mp4");
+    h.set("content-disposition", `attachment; filename="${archivo}"`);
+    h.set("cache-control", "private, no-store");
+    h.set("accept-ranges", "bytes");
+    h.set("etag", obj.httpEtag);
+    if (rango && obj.range) {
+      const ini = obj.range.offset ?? 0, len = obj.range.length ?? obj.size - ini;
+      h.set("content-range", `bytes ${ini}-${ini + len - 1}/${obj.size}`);
+      h.set("content-length", String(len));
+      return new Response(obj.body, { status: 206, headers: h });
+    }
+    h.set("content-length", String(obj.size));
+    return new Response(obj.body, { status: 200, headers: h });
+  }
+  return null;
+}
+
 /* ---------- enrutador ---------- */
 export default {
   async fetch(request, env, ctx) {
@@ -344,6 +417,10 @@ export default {
       const cuerpo = await request.text();
       ctx.waitUntil(procesarIPN(cuerpo, env, esLocal).catch(() => {}));
       return new Response("", { status: 200 }); // PayPal exige un 200 vacío
+    }
+    if (url.pathname.startsWith("/api/duplas/") || url.pathname.startsWith("/privado/duplas/")) {
+      const r = await duplas(request, env, url);
+      if (r) return r;
     }
     for (const prod of productos(env)) { // plato, jardín y equilibrio van primero: sus rutas privadas están dentro de /privado/
       if (url.pathname === prod.api + "/acceso") {

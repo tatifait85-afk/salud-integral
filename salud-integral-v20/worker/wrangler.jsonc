@@ -1,5 +1,5 @@
 {
-  // Worker de pagos unificado (hábitos + equilibrio + jardín + Mi Plato Inteligente). Desplegado como "saludintegral".
+  // Worker de pagos unificado (hábitos + equilibrio + jardín + Mi Plato Inteligente + duplas de relajación). Desplegado como "saludintegral".
   "name": "saludintegral",
   "main": "src/index.js",
   "compatibility_date": "2026-10-01",
@@ -9,6 +9,8 @@
     "run_worker_first": ["/api/*", "/privado/*", "/plato-prueba", "/plato-prueba/*"]
   },
   "send_email": [{ "name": "EMAIL", "destination_address": "terapiaholisticacr@gmail.com" }],
+  // Archivos de las duplas de relajación (videos y MP3): solo se entregan por /privado/duplas/ con un pago verificado.
+  "r2_buckets": [{ "binding": "DUPLAS", "bucket_name": "duplas-relajacion" }],
   "kv_namespaces": [{ "binding": "PAGOS", "id": "4a6d28ce6fb14b6aacc661fb2bec7d86" }],
   // Receta con IA de Mi Plato: enlace interno al Worker de Gemini (que no tiene dirección pública).
   "services": [{ "binding": "GEMINI", "service": "mi-plato-inteligente-api" }],
@@ -18,6 +20,8 @@
     "PRICE_EQUILIBRIO": "12.99",
     "PRICE_JARDIN": "25",
     "PRICE_PLATO": "39.99",
+    "PRICE_DUPLA": "1.99",
+    "PRICE_DUPLAS": "3.99",
     "CURRENCY": "USD",
     "REDEEM_DAYS": "30",
     "MAX_REDEEMS": "5",

@@ -25,6 +25,9 @@ LINKS = dict(
     mailerlite_programa="https://assets.mailerlite.com/jsonp/2483050/forms/191795565514720934/subscribe",   # programa gratuito por correo: SOLO español
     paypal_informe="https://www.paypal.com/ncp/payment/CJMKXJ3MD2RWJ",
     paypal_jardin="https://www.paypal.com/ncp/payment/CJMKXJ3MD2RWJ",   # «Mi Jardín Digestivo» (USD 25): se mantiene el enlace y el precio del producto anterior de Salud digestiva
+    paypal_dupla_ansiedad="https://www.paypal.com/ncp/payment/J5ZF83J22V2Q6",    # Duplas: «Ansiedad / Anxiety», US$1.99 (10/12/2026)
+    paypal_dupla_relajacion="https://www.paypal.com/ncp/payment/8RDVW5DD9X7QQ",  # Duplas: «Relajación / Relax», US$1.99
+    paypal_duplas_paquete="https://www.paypal.com/ncp/payment/L9DCELEXDS5PA",    # Duplas: las tres, US$3.99 («Dormir» va de regalo con cualquier compra)
     paypal_mapa="https://www.paypal.com/ncp/payment/QR4TYYLX4AYHC",   # «Tu mapa de hábitos», US$9.99 (enlace ya creado; no se cambia)
 )
 
