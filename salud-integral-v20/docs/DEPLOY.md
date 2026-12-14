@@ -27,3 +27,8 @@ Respuesta de éxito: HTTP 2xx con JSON `{ "ok": true }`. Cualquier otra cosa (HT
 
 ## Caché (`dist/_headers`)
 `/assets/fonts/*` inmutable; css/js/img/jardin se revalidan cada hora (los archivos no llevan huella en el nombre); `/privado/*` `no-store` + `noindex`. `_headers` lo aplica Cloudflare para assets estáticos; las respuestas generadas por el Worker llevan los encabezados que el Worker ponga.
+
+## Píxel de Meta y política de privacidad (14/12/2026)
+- Píxel de Meta 2766140000523867 (portafolio Terapia Holistica, cuenta de anuncios 316240520695345). En el sitio lo carga **Cloudflare Zaraz** (herramienta "Meta Pixel (Salud Integral)", Custom HTML; no corre en /privado/ ni en las páginas de prueba). No se agrega al HTML de dist/.
+- Páginas de prueba ocultas servidas por el Worker: /prueba-pago/ (botón PayPal US$0.10 FV8LTN7D3GKCC) y /gracias-prueba/ (evento Purchase de prueba).
+- La política de privacidad ES/EN ya está actualizada en `src/content_privacy.py` y en `dist/`. Mientras no se haga un despliegue completo, el texto nuevo lo pone un Worker temporal **saludintegral-privacidad** (rutas `*/privacidad*` y `*/en/privacy*`). **Después del próximo `wrangler deploy` completo, borrar ese Worker y sus 4 rutas.**
