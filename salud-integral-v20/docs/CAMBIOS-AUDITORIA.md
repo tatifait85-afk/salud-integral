@@ -1,3 +1,5 @@
+> **Aviso (23/12/2026):** este documento es histórico. El generador `build.py` ya no se usa y está en `archivo-generador-antiguo/`. Para editar y publicar, lea `LEEME.md`.
+
 # Auditoría previa a producción — cambios realizados
 
 Diseño, contenido y estructura aprobados: sin cambios. Worker, pagos y `static_privado/`: sin tocar.

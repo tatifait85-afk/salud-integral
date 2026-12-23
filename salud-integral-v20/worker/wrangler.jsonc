@@ -6,6 +6,8 @@
   "assets": {
     "directory": "../dist",
     "binding": "ASSETS",
+    // Dirección inexistente: muestra dist/404.html (o dist/en/404.html en inglés) con código 404.
+    "not_found_handling": "404-page",
     "run_worker_first": ["/api/*", "/privado/*", "/plato-prueba", "/plato-prueba/*"]
   },
   "send_email": [{ "name": "EMAIL", "destination_address": "terapiaholisticacr@gmail.com" }],

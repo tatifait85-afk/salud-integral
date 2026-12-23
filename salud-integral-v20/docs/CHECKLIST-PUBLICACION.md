@@ -1,3 +1,5 @@
+> **Aviso (23/12/2026):** este documento es histórico. El generador `build.py` ya no se usa y está en `archivo-generador-antiguo/`. Para editar y publicar, lea `LEEME.md`.
+
 # Lista de publicación (técnica)
 
 Estado al 27/10/2026. «Hecho» = verificado en este entorno con las pruebas de `tests/`. «Etapa final» = depende del Worker, de PayPal real o de correo real; **no está hecho ni verificado**.

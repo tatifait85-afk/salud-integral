@@ -1,3 +1,5 @@
+> **Aviso (23/12/2026):** este documento es histórico. El generador `build.py` ya no se usa y está en `archivo-generador-antiguo/`. Para editar y publicar, lea `LEEME.md`.
+
 # Tu mapa de hábitos — guía de la implementación (versión local, sin desplegar)
 
 ## Qué se agregó

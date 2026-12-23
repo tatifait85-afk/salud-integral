@@ -1,3 +1,5 @@
+> **Aviso (23/12/2026):** este documento es histórico. El generador `build.py` ya no se usa y está en `archivo-generador-antiguo/`. Para editar y publicar, lea `LEEME.md`.
+
 # Despliegue — saludintegral.site
 
 ## Qué se publica

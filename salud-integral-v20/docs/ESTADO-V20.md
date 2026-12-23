@@ -1,3 +1,5 @@
+> **Aviso (23/12/2026):** este documento es histórico. El generador `build.py` ya no se usa y está en `archivo-generador-antiguo/`. Para editar y publicar, lea `LEEME.md`.
+
 # Estado de v20 — qué es, de dónde sale cada pieza y qué es código nuevo
 
 **Esto NO es el «v19 original».** El v19 completo (generador + Worker de tres productos + 36 pruebas del Worker) no existe en el repositorio ni en su historial (cinco ZIP, todos revisados). v20 se armó con lo que sí existe y se declara pieza por pieza:

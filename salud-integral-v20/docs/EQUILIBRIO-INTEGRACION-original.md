@@ -1,3 +1,5 @@
+> **Aviso (23/12/2026):** este documento es histórico. El generador `build.py` ya no se usa y está en `archivo-generador-antiguo/`. Para editar y publicar, lea `LEEME.md`.
+
 # Mi mapa de equilibrio → integración en Salud Integral v19
 
 Estado: **recuperado, verificado en local con PayPal simulado. NO desplegado. No se tocó el Worker, Cloudflare ni PayPal.**

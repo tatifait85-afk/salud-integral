@@ -1,10 +1,35 @@
-# Generador del sitio Salud Integral
+# Sitio Salud Integral (saludintegral.site)
 
-Las páginas se generan con Python; no se editan a mano.
+**El sitio publicado es la carpeta `dist/`. Se edita directamente ahí.** No hay que construir nada.
 
-- Construir: `cd generador-sitio && python3 src/build.py` → crea la carpeta `dist/` con el sitio completo.
-- Contenido: `src/content*.py` (textos), `src/config.py` (rutas, enlaces de PayPal), `src/catalog.py` y `src/assistant.py` (Romero), `src/jardin.py` y `src/mapa.py` (productos).
-- Estáticos (CSS, JS, imágenes, juego): `static/`, `jardin_app/`.
-- Vista previa navegable: `tools/relativize.py dist preview` (convierte enlaces a relativos). `tools/sync_preview.py` es el script usado en la sesión y tiene rutas fijas de esa sesión: ajústalas.
-- `worker/` (Worker de Cloudflare con los tres productos) y `static_privado/` (lo que solo se entrega con pago) están incluidos; `equilibrio/` es la fuente de «Mi mapa de equilibrio». Lea `docs/ESTADO-V20.md` primero: dice qué se recuperó y qué es código nuevo.
-- Requiere Python 3 y Pillow. Pruebas: `bash tests/run_all.sh` (necesita node, playwright y `cd worker && npm ci`).
+> No existe un generador vigente. El antiguo (`build.py`) está en `archivo-generador-antiguo/` solo como referencia: no lo use para publicar, porque le faltan muchas páginas actuales.
+
+## Carpetas
+- `dist/`: el sitio. Español en la raíz, inglés en `dist/en/`. `dist/privado/` contiene los productos de pago.
+- `worker/`: el programa de Cloudflare (`src/index.js`) y su configuración (`wrangler.jsonc`): pagos, accesos, contacto y descargas.
+- `equilibrio/`: fuente de «Mi mapa de equilibrio».
+- `tools/build_gratis_plato.py`: crea la versión gratuita de Mi Plato a partir de `dist/plato-prueba/`.
+- `docs/`: documentos del proyecto. Los de octubre describen el sistema anterior.
+
+## Cambiar una página
+1. Edite el archivo en `dist/` y haga el mismo cambio en su versión del otro idioma.
+2. El menú y el pie están repetidos en todas las páginas.
+3. Si cambia Mi Plato, cambie también `VERSION` en los dos archivos `sw.js`.
+
+## Publicar
+1. Guarde el cambio en la rama `main` de GitHub. Cloudflare sube una versión nueva, **sin activarla**.
+2. En Cloudflare: Workers & Pages → `saludintegral` → Deployments → active esa versión al 100 %.
+
+También se puede hacer desde la computadora, en `worker/`:
+
+```
+npm ci
+npx wrangler login
+npx wrangler versions upload --message "Qué cambió"
+npx wrangler versions deploy ID_DE_LA_VERSION@100% --yes
+```
+
+Para volver atrás: `npx wrangler rollback ID_DE_LA_VERSION_ANTERIOR`.
+
+## Este repositorio debe ser privado
+Contiene los productos de pago. No lo haga público.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Ejecuta toda la batería: build limpio y reproducible, auditoría estática y pruebas e2e (Playwright) sobre una vista previa local.
 # Requisitos: python3, node, playwright (npm i -g playwright && npx playwright install chromium). axe-core opcional: AXE=/ruta/axe.min.js
-set -u; cd "$(dirname "$0")/.."; PORT=${PORT:-8765}; rc=0
+set -u; cd "$(dirname "$0")/.."; [ "$(basename "$PWD")" = "archivo-generador-antiguo" ] || { echo "DETENIDO: este script borra dist/. Solo se ejecuta dentro de archivo-generador-antiguo/."; exit 1; }; PORT=${PORT:-8765}; rc=0
 hash_dist(){ (cd dist && find . -type f -print0 | sort -z | xargs -0 sha256sum); }
 echo "== 1. Build limpio y reproducible"; rm -rf dist; python3 src/build.py >/dev/null && hash_dist > /tmp/h1.txt && python3 src/build.py >/dev/null && hash_dist > /tmp/h2.txt \
   && diff -q /tmp/h1.txt /tmp/h2.txt >/dev/null && echo "PASS dos builds idénticos ($(wc -l </tmp/h1.txt) archivos)" || { echo "FAIL build no reproducible"; rc=1; }

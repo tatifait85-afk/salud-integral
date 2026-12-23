@@ -20,6 +20,9 @@ from articles import ARTICLES, SPIRITUAL_COURSES, EN_BLOG
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DIST = os.path.join(ROOT, "dist")
+# SEGURO (23/12/2026): este generador está desactualizado y borra su carpeta de salida. Solo puede trabajar dentro del archivo, nunca sobre el sitio publicado.
+if os.path.basename(ROOT) != "archivo-generador-antiguo" or os.path.exists(os.path.join(ROOT, "worker")):
+    sys.exit("DETENIDO: este generador antiguo borraría el sitio publicado. Lea LEEME.md. El sitio se edita directamente en dist/.")
 E = html.escape
 
 ICONS = {

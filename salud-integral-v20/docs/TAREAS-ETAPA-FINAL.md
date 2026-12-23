@@ -1,3 +1,5 @@
+> **Aviso (23/12/2026):** este documento es histórico. El generador `build.py` ya no se usa y está en `archivo-generador-antiguo/`. Para editar y publicar, lea `LEEME.md`.
+
 # Tareas de la etapa final (NO realizadas; no se declaran completadas)
 
 El código del sitio ya está preparado, pero lo siguiente requiere servicios reales y **no ha sido ejecutado ni verificado**:
